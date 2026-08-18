@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Order Confirmation</h1>
+    </header>
+
+    <main>
+        <div class="product-card">
+            <h2>🎉 Order Placed Successfully!</h2>
+
+            <p>Thank you for shopping with us.</p>
+
+            <p id="orderDetails"></p>
+
+            <br>
+
+            <a href="index.html">
+                <button>Continue Shopping</button>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        const order = JSON.parse(localStorage.getItem("order"));
+        const orderDetails = document.getElementById("orderDetails");
+
+        if (order) {
+            orderDetails.innerHTML = `
+                <strong>Customer:</strong> ${order.name}<br>
+                <strong>Total:</strong> ₹${order.total}<br>
+                <strong>Status:</strong> ${order.status}
+            `;
+        } else {
+            orderDetails.textContent = "No order information found.";
+        }
+    </script>
+
+</body>
+</html>

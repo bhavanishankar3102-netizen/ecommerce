@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My E-Commerce Store</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>My E-Commerce Store</h1>
+
+        <button id="cartButton">
+            🛒 Cart (<span id="cartCount">0</span>)
+        </button>
+    </header>
+
+    <main>
+        <h2>Products</h2>
+        <div id="productList"></div>
+
+        <section id="cartSection" style="display: none;">
+            <h2>Your Cart</h2>
+            <div id="cartItems"></div>
+            <h3>Total: ₹<span id="cartTotal">0</span></h3>
+            <button id="checkoutButton">💳 Checkout</button>
+            <div id="checkoutForm" style="display: none;">
+    <h3>Customer Details</h3>
+
+    <input type="text" id="customerName" placeholder="Your Name" required>
+
+    <input type="tel" id="customerPhone" placeholder="Phone Number" required>
+
+    <textarea id="customerAddress" placeholder="Delivery Address" required></textarea>
+
+    <button id="placeOrderButton">Place Order</button>
+</div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

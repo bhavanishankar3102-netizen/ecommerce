@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Shopping Cart</h1>
+        <a href="index.html" style="color: white;">← Continue Shopping</a>
+    </header>
+
+    <main>
+        <h2>Your Cart</h2>
+
+        <div id="cartItems"></div>
+
+        <div id="cartTotal"></div>
+
+        <button id="checkoutButton">Proceed to Checkout</button>
+    </main>
+
+    <script>
+        const cartItems = document.getElementById("cartItems");
+        const cartTotal = document.getElementById("cartTotal");
+        const checkoutButton = document.getElementById("checkoutButton");
+
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        function displayCart() {
+            cartItems.innerHTML = "";
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = "<p>Your cart is empty.</p>";
+                cartTotal.innerHTML = "";
+                checkoutButton.style.display = "none";
+                return;
+            }
+
+            let total = 0;
+
+            cart.forEach((product, index) => {
+                total += product.price;
+
+                const item = document.createElement("div");
+
+                item.className = "product-card";
+
+                item.innerHTML = `
+                    <h3>${product.name}</h3>
+                    <p>Price: ₹${product.price}</p>
+                    <button onclick="removeFromCart(${index})">
+                        Remove
+                    </button>
+                `;
+
+                cartItems.appendChild(item);
+            });
+
+            cartTotal.innerHTML = `<h2>Total: ₹${total}</h2>`;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+
+            localStorage.setItem("cart", JSON.stringify(cart));
+
+            displayCart();
+        }
+
+        checkoutButton.addEventListener("click", () => {
+            window.location.href = "checkout.html";
+        });
+
+        displayCart();
+    </script>
+
+</body>
+</html>
