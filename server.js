@@ -10,18 +10,32 @@ const app = express();
 app.use(express.json());
 app.use(express.static("public"));
 
-// MongoDB connection
-mongoose.connect(process.env.MONGODB_URI)
-    .then(() => {
-        console.log("MongoDB connected successfully!");
+let mongoConnected = false;
 
-        app.listen(3000, () => {
-            console.log("Server running at http://localhost:3000");
+async function connectDB() {
+    if (mongoConnected) {
+        return;
+    }
+
+    await mongoose.connect(process.env.MONGODB_URI);
+    mongoConnected = true;
+
+    console.log("MongoDB connected successfully!");
+}
+
+// Make sure MongoDB is connected before API requests
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error("MongoDB connection failed:", error.message);
+
+        res.status(500).json({
+            message: "Database connection failed."
         });
-    })
-    .catch((error) => {
-        console.log("MongoDB connection failed:", error.message);
-    });
+    }
+});
 
 // Home page
 app.get("/", (req, res) => {
@@ -77,7 +91,6 @@ app.post("/api/orders", async (req, res) => {
             });
         }
 
-        // Check stock before placing the order
         for (const item of items) {
             const product = await Product.findById(item.productId);
 
@@ -94,7 +107,6 @@ app.post("/api/orders", async (req, res) => {
             }
         }
 
-        // Reduce stock
         for (const item of items) {
             await Product.findByIdAndUpdate(
                 item.productId,
@@ -106,7 +118,6 @@ app.post("/api/orders", async (req, res) => {
             );
         }
 
-        // Save order
         const order = new Order({
             customerName,
             customerPhone,
@@ -145,6 +156,7 @@ app.get("/api/orders", async (req, res) => {
         });
     }
 });
+
 // Delete a product
 app.delete("/api/products/:id", async (req, res) => {
     try {
@@ -168,6 +180,7 @@ app.delete("/api/products/:id", async (req, res) => {
         });
     }
 });
+
 // Update a product
 app.put("/api/products/:id", async (req, res) => {
     try {
@@ -196,3 +209,23 @@ app.put("/api/products/:id", async (req, res) => {
         });
     }
 });
+
+// Start local server only when running this file directly
+if (require.main === module) {
+    connectDB()
+        .then(() => {
+            app.listen(3000, () => {
+                console.log(
+                    "Server running at http://localhost:3000"
+                );
+            });
+        })
+        .catch(error => {
+            console.error(
+                "MongoDB connection failed:",
+                error.message
+            );
+        });
+}
+
+module.exports = app;
