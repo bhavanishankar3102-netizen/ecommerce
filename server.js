@@ -8,17 +8,15 @@ const Order = require("./models/Order");
 const app = express();
 
 app.use(express.json());
-app.use(express.static("public"));
+app.use(express.static(__dirname + "/public"));
 
-let mongoConnected = false;
-
+// MongoDB connection
 async function connectDB() {
-    if (mongoConnected) {
+    if (mongoose.connection.readyState === 1) {
         return;
     }
 
     await mongoose.connect(process.env.MONGODB_URI);
-    mongoConnected = true;
 
     console.log("MongoDB connected successfully!");
 }
@@ -48,6 +46,8 @@ app.get("/api/products", async (req, res) => {
         const products = await Product.find();
         res.json(products);
     } catch (error) {
+        console.error("Products error:", error);
+
         res.status(500).json({
             message: error.message
         });
@@ -68,7 +68,7 @@ app.post("/api/products", async (req, res) => {
     }
 });
 
-// Place an order and reduce stock
+// Place an order
 app.post("/api/orders", async (req, res) => {
     try {
         const {
@@ -210,7 +210,7 @@ app.put("/api/products/:id", async (req, res) => {
     }
 });
 
-// Start local server only when running this file directly
+// Start local server
 if (require.main === module) {
     connectDB()
         .then(() => {
